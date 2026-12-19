@@ -3,20 +3,19 @@
   "id": "nursultan",
   "version": "${version}",
   "name": "Nursultan Client",
-  "description": "Custom HUD client: minimap, health, food, exp, hotbar",
-  "environment": "client",
+  "description": "Custom HUD and minimap panel for Minecraft 1.21.4",
+  "authors": ["sonic228minecraft-svg"],
+  "license": "MIT",
+  "environment": "*",
   "entrypoints": {
-    "client": [
-      "ru.nursultan.NursultanClient"
-    ]
+    "main": ["ru.nursultan.Nursultan"],
+    "client": ["ru.nursultan.NursultanClient"]
   },
-  "mixins": [
-    "nursultan.mixins.json"
-  ],
+  "mixins": ["nursultan.mixins.json"],
   "depends": {
-    "fabricloader": ">=0.16.9",
-    "fabric-api": "*",
+    "fabricloader": ">=0.15.0",
     "minecraft": "~1.21.4",
-    "java": ">=21"
+    "java": ">=21",
+    "fabric-api": "*"
   }
 }

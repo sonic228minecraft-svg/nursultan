@@ -1,39 +1,60 @@
 package ru.nursultan.hud;
 
-import java.util.ArrayList;
-import java.util.List;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
 
-import net.minecraft.client.gui.DrawableHelper;
-import net.minecraft.client.util.math.MatrixStack;
-
-/** Реестр HUD-модулей. Один проход рендера на кадр. */
 public final class HudRenderer {
-    private static final List<HudModule> MODULES = new ArrayList<>();
-
-    private HudRenderer() {}
-
-    public static void register(HudModule m) {
-        MODULES.add(m);
+    private HudRenderer() {
     }
 
-    public static int count() {
-        return MODULES.size();
+    public static void render(DrawContext ctx) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null || mc.world == null) return;
+
+        int w = ctx.getScaledWindowWidth();
+        int h = ctx.getScaledWindowHeight();
+
+        int barW = 140;
+        int x = w / 2 - 91;
+        int y = h - 36;
+
+        float hp = mc.player.getHealth();
+        float maxHp = Math.max(1.0F, mc.player.getMaxHealth());
+        drawBar(ctx, x, y, barW, hp / maxHp, 0xFFB02E26, "HP " + (int) hp);
+
+        int food = mc.player.getHungerManager().getFoodLevel();
+        drawBar(ctx, x, y + 9, barW, food / 20.0F, 0xFFD87F33, "FOOD " + food);
+
+        float progress = mc.player.experienceProgress;
+        drawBar(ctx, x, y + 18, barW, progress, 0xFF80FF20, "LVL " + mc.player.experienceLevel);
+
+        drawMinimapPanel(ctx, w, h, mc);
     }
 
-    /** Вызывается из InGameHudMixin вместо ванильных полос статуса. */
-    public static void renderAll(MatrixStack matrices, float delta) {
-        for (HudModule m : MODULES) {
-            m.tick(delta);
-            m.render(matrices, delta);
-        }
+    private static void drawBar(DrawContext ctx, int x, int y, int width, float fraction, int color, String label) {
+        fraction = Math.max(0.0F, Math.min(1.0F, fraction));
+        ctx.fill(x, y, x + width, y + 7, 0x80000000);
+        ctx.fill(x, y, x + (int) (width * fraction), y + 7, color);
+        ctx.drawText(ctx.getTextRenderer(), label, x + 3, y, 0xFFFFFFFF, false);
     }
 
-    /** Панель: тёмная заливка + тонкая 1px рамка. Стиль — острые углы. */
-    public static void panel(MatrixStack ms, int x1, int y1, int x2, int y2, int fill, int border) {
-        DrawableHelper.fill(ms, x1, y1, x2, y2, fill);
-        DrawableHelper.fill(ms, x1, y1, x2, y1 + 1, border);
-        DrawableHelper.fill(ms, x1, y2 - 1, x2, y2, border);
-        DrawableHelper.fill(ms, x1, y1, x1 + 1, y2, border);
-        DrawableHelper.fill(ms, x2 - 1, y1, x2, y2, border);
+    private static void drawMinimapPanel(DrawContext ctx, int w, int h, MinecraftClient mc) {
+        int size = 70;
+        int mx = w - size - 6;
+        int my = 6;
+
+        ctx.fill(mx, my, mx + size, my + size, 0xA0000000);
+        ctx.fill(mx, my, mx + size, my + 1, 0xFF4A4A4A);
+        ctx.fill(mx, my + size - 1, mx + size, my + size, 0xFF4A4A4A);
+        ctx.fill(mx, my, mx + 1, my + size, 0xFF4A4A4A);
+        ctx.fill(mx + size - 1, my, mx + size, my + size, 0xFF4A4A4A);
+
+        String dir = mc.player.getHorizontalFacing().asString();
+        ctx.drawText(ctx.getTextRenderer(), "NURSULTAN MAP", mx + 4, my + 4, 0xFF50FA7B, false);
+        ctx.drawText(ctx.getTextRenderer(), dir, mx + 4, my + 16, 0xFFF1FA8C, false);
+
+        String coords = String.format("XYZ %.0f %.0f %.0f",
+                mc.player.getX(), mc.player.getY(), mc.player.getZ());
+        ctx.drawText(ctx.getTextRenderer(), coords, mx + 4, my + size - 12, 0xFFFFFFFF, false);
     }
 }
