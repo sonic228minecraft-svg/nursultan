@@ -1,33 +1,46 @@
 package ru.nursultan.hud.modules;
 
-import net.minecraft.client.gui.DrawableHelper;
-import net.minecraft.client.util.math.MatrixStack;
-import ru.nursultan.hud.HudModule;
-import ru.nursultan.hud.HudRenderer;
-import ru.nursultan.ui.theme.Palette;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
 
-/** Опыт: тонкая золотая полоса над хотбаром + цифровое значение LV. */
-public class ExpModule extends HudModule {
+public class ExpModule {
 
-    @Override
-    public void render(MatrixStack matrices, float delta) {
-        if (mc.player == null || mc.options.hudHidden) return;
-        if (mc.player.experienceLevel <= 0 && mc.player.experienceProgress <= 0.0F) return;
+    private static final int MARGIN = 8;
+    private static final int WIDTH = 110;
+    private static final int BG = 0xC0101018;
+    private static final int BORDER = 0xFF3A3A3A;
+    private static final int XP = 0xFF00FF66;
+    private static final int TEXT = 0xFFFFD700;
 
-        int sw = mc.getWindow().getScaledWidth();
-        int sh = mc.getWindow().getScaledHeight();
-        int w = 9 * 22 + 8;
-        int x0 = sw / 2 - w / 2;
-        int y0 = sh - 32;
+    public static void init() {
+        HudRenderCallback.EVENT.register((context, tickCounter) ->
+                render(context, MinecraftClient.getInstance()));
+    }
 
-        HudRenderer.panel(matrices, x0, y0, x0 + w, y0 + 4, 0x552A2A2A, 0x00000000);
-        float p = Math.min(1.0F, mc.player.experienceProgress);
-        if (p > 0.0F) {
-            DrawableHelper.fill(matrices, x0 + 1, y0 + 1,
-                    x0 + 1 + (int) ((w - 2) * p), y0 + 3, Palette.GOLD);
+    private static void render(DrawContext context, MinecraftClient client) {
+        if (client.player == null) {
+            return;
         }
 
-        String lv = "LV." + mc.player.experienceLevel;
-        mc.textRenderer.drawWithShadow(matrices, lv, x0 + w + 6, sh - 34, Palette.GOLD);
+        int level = client.player.experienceLevel;
+        float progress = client.player.experienceProgress;
+        progress = Math.max(0.0F, Math.min(1.0F, progress));
+        int scaledH = client.getWindow().getScaledHeight();
+
+        int x = MARGIN;
+        int y = scaledH - 56;
+
+        context.fill(x, y, x + WIDTH, y + 6, BG);
+        int filled = (int) (WIDTH * progress);
+        if (filled > 0) {
+            context.fill(x + 1, y + 1, x + 1 + filled, y + 5, XP);
+        }
+        context.fill(x, y, x + WIDTH, y + 1, BORDER);
+        context.fill(x, y + 5, x + WIDTH, y + 6, BORDER);
+        context.fill(x, y, x + 1, y + 6, BORDER);
+        context.fill(x + WIDTH - 1, y, x + WIDTH, y + 6, BORDER);
+
+        context.drawText(client.textRenderer, "LVL " + level, x, y - 11, TEXT, true);
     }
 }

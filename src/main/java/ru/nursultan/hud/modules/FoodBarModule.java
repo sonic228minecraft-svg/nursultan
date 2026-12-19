@@ -1,36 +1,44 @@
 package ru.nursultan.hud.modules;
 
-import net.minecraft.client.gui.DrawableHelper;
-import net.minecraft.client.util.math.MatrixStack;
-import ru.nursultan.hud.HudModule;
-import ru.nursultan.hud.HudRenderer;
-import ru.nursultan.ui.anim.Animator;
-import ru.nursultan.ui.theme.Palette;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
 
-/** NUTRITION: сегментированная полоса голода (янтарный цвет). */
-public class FoodBarModule extends HudModule {
-    private static final int SEGS = 20, W = 4, GAP = 2, H = 6;
-    private float smooth = 1.0F;
+public class FoodBarModule {
 
-    @Override
-    public void render(MatrixStack matrices, float delta) {
-        if (mc.player == null || mc.options.hudHidden) return;
+    private static final int MARGIN = 8;
+    private static final int WIDTH = 110;
+    private static final int BG = 0xC0101018;
+    private static final int BORDER = 0xFF3A3A3A;
+    private static final int FOOD = 0xFFE0A030;
+    private static final int TEXT = 0xFFFFA500;
 
-        float target = mc.player.getHungerManager().getFoodLevel() / 20.0F;
-        smooth = Animator.approach(smooth, target, 0.15F, delta);
+    public static void init() {
+        HudRenderCallback.EVENT.register((context, tickCounter) ->
+                render(context, MinecraftClient.getInstance()));
+    }
 
-        int sh = mc.getWindow().getScaledHeight();
-        int x = 10, y = sh - 30;
-
-        HudRenderer.panel(matrices, x - 5, y - 4, x + SEGS * (W + GAP) + 3, y + H + 4,
-                Palette.BG_DARK, 0x55FF4500);
-
-        int color = 0xFFFFB020; // янтарь
-        for (int i = 0; i < SEGS; i++) {
-            float frac = MathHelper.clamp(smooth * SEGS - i, 0.0F, 1.0F);
-            if (frac <= 0.0F) continue;
-            DrawableHelper.fill(matrices, x + i * (W + GAP), y + (int) ((1 - frac) * H),
-                    x + i * (W + GAP) + W, y + H, color);
+    private static void render(DrawContext context, MinecraftClient client) {
+        if (client.player == null) {
+            return;
         }
+
+        float food = client.player.getHungerManager().getFoodLevel();
+        int scaledH = client.getWindow().getScaledHeight();
+
+        int x = MARGIN;
+        int y = scaledH - 28;
+
+        context.fill(x, y, x + WIDTH, y + 9, BG);
+        int filled = (int) (WIDTH * food / 20.0F);
+        if (filled > 0) {
+            context.fill(x + 1, y + 1, x + 1 + filled, y + 8, FOOD);
+        }
+        context.fill(x, y, x + WIDTH, y + 1, BORDER);
+        context.fill(x, y + 8, x + WIDTH, y + 9, BORDER);
+        context.fill(x, y, x + 1, y + 9, BORDER);
+        context.fill(x + WIDTH - 1, y, x + WIDTH, y + 9, BORDER);
+
+        context.drawText(client.textRenderer, (int) food + "/20", x, y - 11, TEXT, true);
     }
 }

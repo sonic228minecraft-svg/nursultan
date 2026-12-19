@@ -2,16 +2,23 @@
   "schemaVersion": 1,
   "id": "nursultan",
   "version": "${version}",
-  "name": "Nursultan Beta",
-  "description": "Custom GUI/HUD overhaul for Minecraft 1.16.5",
+  "name": "Nursultan Client",
+  "description": "Кастомный HUD-клиент Nursultan: миникарта, здоровье, еда, опыт, хотбар",
+  "authors": [],
+  "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": ["ru.nursultan.NursultanClient"]
+    "client": [
+      "ru.nursultan.NursultanClient"
+    ]
   },
-  "mixins": ["nursultan.mixins.json"],
+  "mixins": [
+    "nursultan.mixins.json"
+  ],
   "depends": {
-    "fabricloader": ">=0.11.0",
-    "minecraft": "~1.16.5",
-    "fabric-api": "*"
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.4",
+    "java": ">=21"
   }
 }

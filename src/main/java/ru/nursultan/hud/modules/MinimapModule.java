@@ -2,16 +2,15 @@ package ru.nursultan.hud.modules;
 
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawableHelper;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.gui.DrawContext;
 
 public class MinimapModule {
 
-    private static final int SIZE = 100;          // размер мини-карты в пикселях
-    private static final int MARGIN = 8;          // отступ от угла экрана
-    private static final int RANGE = 32;          // радиус обзора в блоках
+    private static final int SIZE = 100;
+    private static final int MARGIN = 8;
+    private static final int RANGE = 32;
     private static final int BG_COLOR = 0xC0101018;
-    private static final int BORDER_COLOR = 0xFFB8860B;   // золотая рамка
+    private static final int BORDER_COLOR = 0xFFB8860B;
     private static final int PLAYER_COLOR = 0xFF00FFAA;
     private static final int BLIP_COLOR = 0xFFFF4444;
     private static final int TEXT_COLOR = 0xFFFFD700;
@@ -23,11 +22,11 @@ public class MinimapModule {
     }
 
     public static void init() {
-        HudRenderCallback.EVENT.register((matrices, tickDelta) ->
-                INSTANCE.render(matrices, MinecraftClient.getInstance()));
+        HudRenderCallback.EVENT.register((context, tickCounter) ->
+                INSTANCE.render(context, MinecraftClient.getInstance()));
     }
 
-    public void render(MatrixStack matrices, MinecraftClient client) {
+    public void render(DrawContext context, MinecraftClient client) {
         if (client.player == null || client.world == null) {
             return;
         }
@@ -36,43 +35,41 @@ public class MinimapModule {
         int x0 = screenW - SIZE - MARGIN;
         int y0 = MARGIN;
 
-        // Фон карты
-        DrawableHelper.fill(matrices, x0, y0, x0 + SIZE, y0 + SIZE, BG_COLOR);
+        context.fill(x0, y0, x0 + SIZE, y0 + SIZE, BG_COLOR);
 
-        // Рамка — четыре полосы
-        DrawableHelper.fill(matrices, x0, y0, x0 + SIZE, y0 + 1, BORDER_COLOR);
-        DrawableHelper.fill(matrices, x0, y0 + SIZE - 1, x0 + SIZE, y0 + SIZE, BORDER_COLOR);
-        DrawableHelper.fill(matrices, x0, y0, x0 + 1, y0 + SIZE, BORDER_COLOR);
-        DrawableHelper.fill(matrices, x0 + SIZE - 1, y0, x0 + SIZE, y0 + SIZE, BORDER_COLOR);
+        context.fill(x0, y0, x0 + SIZE, y0 + 1, BORDER_COLOR);
+        context.fill(x0, y0 + SIZE - 1, x0 + SIZE, y0 + SIZE, BORDER_COLOR);
+        context.fill(x0, y0, x0 + 1, y0 + SIZE, BORDER_COLOR);
+        context.fill(x0 + SIZE - 1, y0, x0 + SIZE, y0 + SIZE, BORDER_COLOR);
 
         double px = client.player.getX();
         double pz = client.player.getZ();
-        float yaw = client.player.yaw;
-        int py = client.player.getBlockY();
+        float yaw = client.player.getYaw();
+        int py = (int) Math.floor(client.player.getY());
 
-        double scale = (double) SIZE / (RANGE * 2.0);
+        double scale = SIZE / (RANGE * 2.0);
 
-        // Точки окружения: загруженные чанки вокруг игрока
-        int cx = (int) Math.floor(px / 8.0);
-        int cz = (int) Math.floor(pz / 8.0);
+        // Точки окружения: загруженные чанки вокруг игрока (сетка 16 блоков)
+        int cx = (int) Math.floor(px / 16.0);
+        int cz = (int) Math.floor(pz / 16.0);
 
-        for (int dx = -4; dx <= 4; dx++) {
-            for (int dz = -4; dz <= 4; dz++) {
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
                 int chX = cx + dx;
                 int chZ = cz + dz;
 
-                if (!client.world.getChunkManager().isChunkLoaded(chX, chZ)) {
+                if (!client.world.isChunkLoaded(chX, chZ)) {
                     continue;
                 }
 
-                int mapX = x0 + SIZE / 2 + (int) Math.round((chX * 8.0 + 4.0 - px) * scale);
-                int mapY = y0 + SIZE / 2 + (int) Math.round((chZ * 8.0 + 4.0 - pz) * scale);
+                int mapX = x0 + SIZE / 2 + (int) Math.round((chX * 16.0 + 8.0 - px) * scale);
+                int mapY = y0 + SIZE / 2 + (int) Math.round((chZ * 16.0 + 8.0 - pz) * scale);
 
                 if (mapX < x0 + 2 || mapX > x0 + SIZE - 3 || mapY < y0 + 2 || mapY > y0 + SIZE - 3) {
                     continue;
                 }
 
-                DrawableHelper.fill(matrices, mapX - 1, mapY - 1, mapX + 1, mapY + 1, BLIP_COLOR);
+                context.fill(mapX - 1, mapY - 1, mapX + 1, mapY + 1, BLIP_COLOR);
             }
         }
 
@@ -91,13 +88,12 @@ public class MinimapModule {
         int rightX = cxp - (int) Math.round(Math.cos(rad) * 3.0);
         int rightY = cyp - (int) Math.round(Math.sin(rad) * 3.0);
 
-        DrawableHelper.fill(matrices, tipX - 1, tipY - 1, tipX + 1, tipY + 1, PLAYER_COLOR);
-        DrawableHelper.fill(matrices, leftX, leftY, leftX + 1, leftY + 1, PLAYER_COLOR);
-        DrawableHelper.fill(matrices, rightX, rightY, rightX + 1, rightY + 1, PLAYER_COLOR);
+        context.fill(tipX - 1, tipY - 1, tipX + 1, tipY + 1, PLAYER_COLOR);
+        context.fill(leftX, leftY, leftX + 1, leftY + 1, PLAYER_COLOR);
+        context.fill(rightX, rightY, rightX + 1, rightY + 1, PLAYER_COLOR);
 
-        // Координаты под картой
         String coords = String.format("XYZ: %d / %d / %d",
                 (int) Math.floor(px), py, (int) Math.floor(pz));
-        client.textRenderer.drawWithShadow(matrices, coords, x0, y0 + SIZE + 3, TEXT_COLOR);
+        context.drawText(client.textRenderer, coords, x0, y0 + SIZE + 3, TEXT_COLOR, true);
     }
 }

@@ -1,9 +1,9 @@
 {
   "required": true,
   "package": "ru.nursultan.mixin",
-  "compatibilityLevel": "JAVA_8",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
   "client": [
-    "InGameHudMixin",
     "TitleScreenMixin"
   ],
   "injectors": {
