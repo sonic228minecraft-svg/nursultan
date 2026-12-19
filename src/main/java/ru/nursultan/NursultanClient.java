@@ -9,12 +9,12 @@ import ru.nursultan.hud.modules.MinimapModule;
 
 public class NursultanClient implements ClientModInitializer {
 
-    @Override
-    public void onInitializeClient() {
-        MinimapModule.init();
-        HealthBarModule.init();
-        FoodBarModule.init();
-        HotbarModule.init();
-        ExpModule.init();
-    }
+	@Override
+	public void onInitializeClient() {
+		MinimapModule.init();
+		HealthBarModule.init();
+		FoodBarModule.init();
+		HotbarModule.init();
+		ExpModule.init();
+	}
 }

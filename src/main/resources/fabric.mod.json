@@ -3,9 +3,7 @@
   "id": "nursultan",
   "version": "${version}",
   "name": "Nursultan Client",
-  "description": "Кастомный HUD-клиент Nursultan: миникарта, здоровье, еда, опыт, хотбар",
-  "authors": [],
-  "license": "MIT",
+  "description": "Custom HUD client: minimap, health, food, exp, hotbar",
   "environment": "client",
   "entrypoints": {
     "client": [
@@ -16,7 +14,7 @@
     "nursultan.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16.0",
+    "fabricloader": ">=0.16.9",
     "fabric-api": "*",
     "minecraft": "~1.21.4",
     "java": ">=21"
