@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "ru.nursultan.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "InGameHudMixin",
+    "TitleScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
